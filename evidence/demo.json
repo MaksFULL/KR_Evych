@@ -1,0 +1,192 @@
+{
+  "lots": [
+    {
+      "id": 1,
+      "name": "Сир кисломолочний",
+      "place": "Холодильник",
+      "qty": 200,
+      "unit": "г",
+      "kind": "use",
+      "due": "2026-12-24",
+      "lead": 1,
+      "state": "active",
+      "rev": 1
+    },
+    {
+      "id": 2,
+      "name": "Молоко",
+      "place": "Холодильник",
+      "qty": 900,
+      "unit": "мл",
+      "kind": "use",
+      "due": "2026-12-25",
+      "lead": 2,
+      "state": "active",
+      "rev": 1
+    },
+    {
+      "id": 3,
+      "name": "Йогурт грецький",
+      "place": "Холодильник",
+      "qty": 2,
+      "unit": "шт.",
+      "kind": "use",
+      "due": "2026-12-26",
+      "lead": 2,
+      "state": "active",
+      "rev": 1
+    },
+    {
+      "id": 4,
+      "name": "Хліб житній",
+      "place": "Комора",
+      "qty": 1,
+      "unit": "шт.",
+      "kind": "best",
+      "due": "2026-12-27",
+      "lead": 2,
+      "state": "active",
+      "rev": 1
+    },
+    {
+      "id": 5,
+      "name": "Молоко",
+      "place": "Холодильник",
+      "qty": 900,
+      "unit": "мл",
+      "kind": "use",
+      "due": "2026-12-30",
+      "lead": 2,
+      "state": "active",
+      "rev": 1
+    },
+    {
+      "id": 6,
+      "name": "Чорниця",
+      "place": "Морозильник",
+      "qty": 350,
+      "unit": "г",
+      "kind": "best",
+      "due": "2027-01-29",
+      "lead": 5,
+      "state": "active",
+      "rev": 1
+    }
+  ],
+  "events": [
+    {
+      "id": 6,
+      "lot_id": 6,
+      "rev": 1,
+      "action": "add",
+      "snapshot": {
+        "id": 6,
+        "name": "Чорниця",
+        "place": "Морозильник",
+        "qty": 350,
+        "unit": "г",
+        "kind": "best",
+        "due": "2027-01-29",
+        "lead": 5,
+        "state": "active",
+        "rev": 1
+      },
+      "stamp": "2026-12-25 00:51:41"
+    },
+    {
+      "id": 5,
+      "lot_id": 5,
+      "rev": 1,
+      "action": "add",
+      "snapshot": {
+        "id": 5,
+        "name": "Молоко",
+        "place": "Холодильник",
+        "qty": 900,
+        "unit": "мл",
+        "kind": "use",
+        "due": "2026-12-30",
+        "lead": 2,
+        "state": "active",
+        "rev": 1
+      },
+      "stamp": "2026-12-25 00:51:41"
+    },
+    {
+      "id": 4,
+      "lot_id": 4,
+      "rev": 1,
+      "action": "add",
+      "snapshot": {
+        "id": 4,
+        "name": "Хліб житній",
+        "place": "Комора",
+        "qty": 1,
+        "unit": "шт.",
+        "kind": "best",
+        "due": "2026-12-27",
+        "lead": 2,
+        "state": "active",
+        "rev": 1
+      },
+      "stamp": "2026-12-25 00:51:41"
+    },
+    {
+      "id": 3,
+      "lot_id": 3,
+      "rev": 1,
+      "action": "add",
+      "snapshot": {
+        "id": 3,
+        "name": "Йогурт грецький",
+        "place": "Холодильник",
+        "qty": 2,
+        "unit": "шт.",
+        "kind": "use",
+        "due": "2026-12-26",
+        "lead": 2,
+        "state": "active",
+        "rev": 1
+      },
+      "stamp": "2026-12-25 00:51:41"
+    },
+    {
+      "id": 2,
+      "lot_id": 2,
+      "rev": 1,
+      "action": "add",
+      "snapshot": {
+        "id": 2,
+        "name": "Молоко",
+        "place": "Холодильник",
+        "qty": 900,
+        "unit": "мл",
+        "kind": "use",
+        "due": "2026-12-25",
+        "lead": 2,
+        "state": "active",
+        "rev": 1
+      },
+      "stamp": "2026-12-25 00:51:41"
+    },
+    {
+      "id": 1,
+      "lot_id": 1,
+      "rev": 1,
+      "action": "add",
+      "snapshot": {
+        "id": 1,
+        "name": "Сир кисломолочний",
+        "place": "Холодильник",
+        "qty": 200,
+        "unit": "г",
+        "kind": "use",
+        "due": "2026-12-24",
+        "lead": 1,
+        "state": "active",
+        "rev": 1
+      },
+      "stamp": "2026-12-25 00:51:41"
+    }
+  ]
+}

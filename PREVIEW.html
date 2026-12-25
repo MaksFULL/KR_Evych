@@ -1,0 +1,1032 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Вчасно — домашні запаси</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#f8f8f7;color:#111;font:15px Arial,sans-serif}
+main,.bar{max-width:1090px;margin:auto;padding:0 30px}
+header{background:white;border-bottom:1px solid #ddd}
+.bar,.line,nav,button,header strong,#tools,footer,#actions{display:flex;align-items:center;gap:10px}
+.bar,.line,footer{justify-content:space-between}
+.bar{height:76px}
+header strong{font-size:25px;letter-spacing:-1px}
+input,select,button{font:inherit;color:inherit;border:1px solid #ccc;background:white;min-width:0;padding:11px 14px;border-radius:10px}
+button{cursor:pointer;justify-content:center;font-weight:600}
+button:hover,button:focus-visible{background:#eee}
+button:disabled{opacity:.45;cursor:default}
+nav button{border:none;font-weight:400;border-radius:30px}
+nav .chosen{background:#eee;font-weight:bold}
+svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+main{padding-top:34px;padding-bottom:30px}
+h1,h2{letter-spacing:-1px;margin:5px 0}
+h1{font: bold 40px Georgia,serif}
+h2{font: bold 27px Georgia,serif}
+#today{font-size:14px}
+#today:first-letter{text-transform:uppercase}
+.primary,#counts .chosen{background:#151515;color:white;border-color:#151515}
+.primary{padding:14px 19px}
+.primary:hover,#counts .chosen:hover{background:#383838}
+#counts{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:22px 0 26px}
+#counts button{padding:16px 19px;display:grid;text-align:left;justify-content:start;border-radius:15px;font-size:14px;font-weight:400}
+#counts b{font-size:30px;line-height:1}
+#tools{margin-bottom:15px}
+#query{flex:1}
+#list{border:1px solid #d6d6d6;border-radius:15px;overflow:hidden;background:white}
+.row{display:grid;grid-template-columns:1.35fr 1fr 1fr 1fr 105px;align-items:center;gap:12px;padding:14px 20px}
+.row+.row{border-top:1px solid #e2e2e2}
+.row>*{overflow-wrap:anywhere;min-width:0}
+.head{background:#eeeeec;font-size:13px;font-weight:bold}
+.row button{font-size:13px;padding:9px}
+small{display:block;font-size:13px;margin-top:4px}
+.badge{font-size:14px;font-weight:bold}
+.late,.now{text-decoration:underline;text-underline-offset:4px}
+.empty{padding:38px;text-align:center;line-height:1.6}
+footer{margin:16px 0;font-size:13px}
+dialog{color:#111;border:1px solid #ccc;border-radius:20px;max-width:min(480px,96vw);width:100%;padding:24px}
+dialog::backdrop{background:#0006}
+.close{font-size:23px;padding:3px 10px;border:none}
+label{display:grid;gap:6px;font-size:14px;font-weight:bold;margin-top:15px;min-width:0}
+label input,label select{width:100%;font-weight:normal;font-size:15px;padding:10px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#hint,#notice,#connection{font-size:14px;padding:13px;background:#eee;border-radius:10px;margin:14px 0;line-height:1.45}
+dialog .primary,#actions button{width:100%}
+#actions{margin-bottom:12px}
+#problem{font-weight:bold}
+p{line-height:1.45}
+#alerts>div{border-top:1px solid #ddd;padding:12px 0;overflow-wrap:anywhere}
+#message{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#111;color:white;padding:15px 22px;border-radius:10px}
+[hidden]{display:none!important}
+@media(max-width:800px){
+.bar,main{padding:16px}
+.bar{height:auto;flex-wrap:wrap}nav{order:3;width:100%;justify-content:center}
+h1{font-size:29px}#today{font-size:12px}
+#counts{gap:6px;grid-template-columns:repeat(4,1fr);margin:16px 0}
+#counts button{font-size:12px;padding:11px 6px;text-align:center;justify-content:center}
+#counts button:first-child{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;padding:9px 15px}
+#counts b{font-size:21px}#add{font-size:13px;padding:13px 9px}
+#tools{gap:5px}#tools>*{font-size:14px;padding:9px}#location{max-width:36%}
+.row{grid-template-columns:1.2fr 1fr;gap:8px;padding:15px;font-size:14px}
+.row>:nth-child(even){text-align:right}
+.head{display:none}.row button{grid-column:1/-1}
+footer{flex-wrap:wrap}dialog{padding:16px}.pair{gap:6px}
+label input,label select{padding:9px 5px;font-size:14px}
+#message{width:90%}}
+
+details{margin:18px 0;background:white;border:1px solid #bbb;padding:16px;border-radius:10px}
+summary{cursor:pointer;font-size:16px;font-weight:bold}
+pre{font:14px/1.6 monospace;overflow:auto;max-height:420px;white-space:pre}
+.demo{max-width:1090px;margin:0 auto;padding:18px 30px;line-height:1.5}
+.demo a{color:black}
+#connection,#enable,#add,#refresh{display:none}
+</style>
+</head>
+<body>
+<header><div class="bar"><strong><img src="data:image/png;base64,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" width="36" height="36" alt="">Вчасно</strong>
+<nav><button id="home" class="chosen">Запаси</button><button id="archive">Архів</button><button id="history">Журнал</button></nav>
+<button id="bell"><svg viewBox="0 0 24 24"><path d="M4 17h16l-2-4V9a6 6 0 0 0-12 0v4zM10 20q2 3 4 0M12 1v2"/></svg><span>Нагадування</span></button></div></header>
+<div class="demo"><b>Демонстраційна копія за 25 грудня 2026 року.</b> Доступні пошук, фільтри, журнал і нагадування. Для редагування запустіть START_DEMO.bat. <a href="#evidence">Код та протоколи</a></div><main>
+<div id="connection" role="status" hidden></div>
+<section class="line"><div><div id="today"></div><h1>Мої запаси</h1></div><button class="primary" id="add">＋ Додати продукт</button></section>
+<section id="counts"></section>
+<div id="tools"><input id="query" type="search" placeholder="Пошук за назвою" aria-label="Пошук за назвою">
+<select id="location" aria-label="Фільтр місця"><option value="">Усі місця</option><option>Холодильник</option><option>Морозильник</option><option>Комора</option></select>
+<button id="refresh" aria-label="Оновити" title="Оновити"><svg viewBox="0 0 24 24"><path d="M20 4v6h-6M4 20v-6h6M20 10A8 8 0 0 0 5 8M4 14a8 8 0 0 0 15 2"/></svg></button></div>
+<section id="list"></section>
+<footer><span id="total"></span><span id="sync"></span></footer>
+<section id="evidence"><h2>Код та протоколи</h2><details><summary>Відповідь сервера — evidence/demo.json</summary><pre>{
+  &quot;lots&quot;: [
+    {
+      &quot;id&quot;: 1,
+      &quot;name&quot;: &quot;Сир кисломолочний&quot;,
+      &quot;place&quot;: &quot;Холодильник&quot;,
+      &quot;qty&quot;: 200,
+      &quot;unit&quot;: &quot;г&quot;,
+      &quot;kind&quot;: &quot;use&quot;,
+      &quot;due&quot;: &quot;2026-12-24&quot;,
+      &quot;lead&quot;: 1,
+      &quot;state&quot;: &quot;active&quot;,
+      &quot;rev&quot;: 1
+    },
+    {
+      &quot;id&quot;: 2,
+      &quot;name&quot;: &quot;Молоко&quot;,
+      &quot;place&quot;: &quot;Холодильник&quot;,
+      &quot;qty&quot;: 900,
+      &quot;unit&quot;: &quot;мл&quot;,
+      &quot;kind&quot;: &quot;use&quot;,
+      &quot;due&quot;: &quot;2026-12-25&quot;,
+      &quot;lead&quot;: 2,
+      &quot;state&quot;: &quot;active&quot;,
+      &quot;rev&quot;: 1
+    },
+    {
+      &quot;id&quot;: 3,
+      &quot;name&quot;: &quot;Йогурт грецький&quot;,
+      &quot;place&quot;: &quot;Холодильник&quot;,
+      &quot;qty&quot;: 2,
+      &quot;unit&quot;: &quot;шт.&quot;,
+      &quot;kind&quot;: &quot;use&quot;,
+      &quot;due&quot;: &quot;2026-12-26&quot;,
+      &quot;lead&quot;: 2,
+      &quot;state&quot;: &quot;active&quot;,
+      &quot;rev&quot;: 1
+    },
+    {
+      &quot;id&quot;: 4,
+      &quot;name&quot;: &quot;Хліб житній&quot;,
+      &quot;place&quot;: &quot;Комора&quot;,
+      &quot;qty&quot;: 1,
+      &quot;unit&quot;: &quot;шт.&quot;,
+      &quot;kind&quot;: &quot;best&quot;,
+      &quot;due&quot;: &quot;2026-12-27&quot;,
+      &quot;lead&quot;: 2,
+      &quot;state&quot;: &quot;active&quot;,
+      &quot;rev&quot;: 1
+    },
+    {
+      &quot;id&quot;: 5,
+      &quot;name&quot;: &quot;Молоко&quot;,
+      &quot;place&quot;: &quot;Холодильник&quot;,
+      &quot;qty&quot;: 900,
+      &quot;unit&quot;: &quot;мл&quot;,
+      &quot;kind&quot;: &quot;use&quot;,
+      &quot;due&quot;: &quot;2026-12-30&quot;,
+      &quot;lead&quot;: 2,
+      &quot;state&quot;: &quot;active&quot;,
+      &quot;rev&quot;: 1
+    },
+    {
+      &quot;id&quot;: 6,
+      &quot;name&quot;: &quot;Чорниця&quot;,
+      &quot;place&quot;: &quot;Морозильник&quot;,
+      &quot;qty&quot;: 350,
+      &quot;unit&quot;: &quot;г&quot;,
+      &quot;kind&quot;: &quot;best&quot;,
+      &quot;due&quot;: &quot;2027-01-29&quot;,
+      &quot;lead&quot;: 5,
+      &quot;state&quot;: &quot;active&quot;,
+      &quot;rev&quot;: 1
+    }
+  ],
+  &quot;events&quot;: [
+    {
+      &quot;id&quot;: 6,
+      &quot;lot_id&quot;: 6,
+      &quot;rev&quot;: 1,
+      &quot;action&quot;: &quot;add&quot;,
+      &quot;snapshot&quot;: {
+        &quot;id&quot;: 6,
+        &quot;name&quot;: &quot;Чорниця&quot;,
+        &quot;place&quot;: &quot;Морозильник&quot;,
+        &quot;qty&quot;: 350,
+        &quot;unit&quot;: &quot;г&quot;,
+        &quot;kind&quot;: &quot;best&quot;,
+        &quot;due&quot;: &quot;2027-01-29&quot;,
+        &quot;lead&quot;: 5,
+        &quot;state&quot;: &quot;active&quot;,
+        &quot;rev&quot;: 1
+      },
+      &quot;stamp&quot;: &quot;2026-12-25 00:51:41&quot;
+    },
+    {
+      &quot;id&quot;: 5,
+      &quot;lot_id&quot;: 5,
+      &quot;rev&quot;: 1,
+      &quot;action&quot;: &quot;add&quot;,
+      &quot;snapshot&quot;: {
+        &quot;id&quot;: 5,
+        &quot;name&quot;: &quot;Молоко&quot;,
+        &quot;place&quot;: &quot;Холодильник&quot;,
+        &quot;qty&quot;: 900,
+        &quot;unit&quot;: &quot;мл&quot;,
+        &quot;kind&quot;: &quot;use&quot;,
+        &quot;due&quot;: &quot;2026-12-30&quot;,
+        &quot;lead&quot;: 2,
+        &quot;state&quot;: &quot;active&quot;,
+        &quot;rev&quot;: 1
+      },
+      &quot;stamp&quot;: &quot;2026-12-25 00:51:41&quot;
+    },
+    {
+      &quot;id&quot;: 4,
+      &quot;lot_id&quot;: 4,
+      &quot;rev&quot;: 1,
+      &quot;action&quot;: &quot;add&quot;,
+      &quot;snapshot&quot;: {
+        &quot;id&quot;: 4,
+        &quot;name&quot;: &quot;Хліб житній&quot;,
+        &quot;place&quot;: &quot;Комора&quot;,
+        &quot;qty&quot;: 1,
+        &quot;unit&quot;: &quot;шт.&quot;,
+        &quot;kind&quot;: &quot;best&quot;,
+        &quot;due&quot;: &quot;2026-12-27&quot;,
+        &quot;lead&quot;: 2,
+        &quot;state&quot;: &quot;active&quot;,
+        &quot;rev&quot;: 1
+      },
+      &quot;stamp&quot;: &quot;2026-12-25 00:51:41&quot;
+    },
+    {
+      &quot;id&quot;: 3,
+      &quot;lot_id&quot;: 3,
+      &quot;rev&quot;: 1,
+      &quot;action&quot;: &quot;add&quot;,
+      &quot;snapshot&quot;: {
+        &quot;id&quot;: 3,
+        &quot;name&quot;: &quot;Йогурт грецький&quot;,
+        &quot;place&quot;: &quot;Холодильник&quot;,
+        &quot;qty&quot;: 2,
+        &quot;unit&quot;: &quot;шт.&quot;,
+        &quot;kind&quot;: &quot;use&quot;,
+        &quot;due&quot;: &quot;2026-12-26&quot;,
+        &quot;lead&quot;: 2,
+        &quot;state&quot;: &quot;active&quot;,
+        &quot;rev&quot;: 1
+      },
+      &quot;stamp&quot;: &quot;2026-12-25 00:51:41&quot;
+    },
+    {
+      &quot;id&quot;: 2,
+      &quot;lot_id&quot;: 2,
+      &quot;rev&quot;: 1,
+      &quot;action&quot;: &quot;add&quot;,
+      &quot;snapshot&quot;: {
+        &quot;id&quot;: 2,
+        &quot;name&quot;: &quot;Молоко&quot;,
+        &quot;place&quot;: &quot;Холодильник&quot;,
+        &quot;qty&quot;: 900,
+        &quot;unit&quot;: &quot;мл&quot;,
+        &quot;kind&quot;: &quot;use&quot;,
+        &quot;due&quot;: &quot;2026-12-25&quot;,
+        &quot;lead&quot;: 2,
+        &quot;state&quot;: &quot;active&quot;,
+        &quot;rev&quot;: 1
+      },
+      &quot;stamp&quot;: &quot;2026-12-25 00:51:41&quot;
+    },
+    {
+      &quot;id&quot;: 1,
+      &quot;lot_id&quot;: 1,
+      &quot;rev&quot;: 1,
+      &quot;action&quot;: &quot;add&quot;,
+      &quot;snapshot&quot;: {
+        &quot;id&quot;: 1,
+        &quot;name&quot;: &quot;Сир кисломолочний&quot;,
+        &quot;place&quot;: &quot;Холодильник&quot;,
+        &quot;qty&quot;: 200,
+        &quot;unit&quot;: &quot;г&quot;,
+        &quot;kind&quot;: &quot;use&quot;,
+        &quot;due&quot;: &quot;2026-12-24&quot;,
+        &quot;lead&quot;: 1,
+        &quot;state&quot;: &quot;active&quot;,
+        &quot;rev&quot;: 1
+      },
+      &quot;stamp&quot;: &quot;2026-12-25 00:51:41&quot;
+    }
+  ]
+}</pre></details><details><summary>Перевірка клієнта — evidence/client.txt</summary><pre>127.0.0.1 - - [25/Dec/2026 03:02:09] &quot;GET /api/lots HTTP/1.1&quot; 200 -
+GET 6 lots
+Reminders: 4, name search: 2, filtered: 1
+127.0.0.1 - - [25/Dec/2026 03:02:09] &quot;POST /api/lots HTTP/1.1&quot; 201 -
+127.0.0.1 - - [25/Dec/2026 03:02:09] &quot;GET /api/lots HTTP/1.1&quot; 200 -
+127.0.0.1 - - [25/Dec/2026 03:02:09] &quot;PATCH /api/lots/7 HTTP/1.1&quot; 200 -
+127.0.0.1 - - [25/Dec/2026 03:02:09] &quot;GET /api/lots HTTP/1.1&quot; 200 -
+127.0.0.1 - - [25/Dec/2026 03:02:09] &quot;PATCH /api/lots/7 HTTP/1.1&quot; 200 -
+127.0.0.1 - - [25/Dec/2026 03:02:09] &quot;GET /api/lots HTTP/1.1&quot; 200 -
+Add, archive, restore: 7 lots, 9 events
+127.0.0.1 - - [25/Dec/2026 03:02:09] &quot;GET /api/lots HTTP/1.1&quot; 200 -
+Interrupted fetch: 7 rows read-only, reconnected OK
+</pre></details><details><summary>Інтеграційні тести — evidence/api.txt</summary><pre>test_01_empty (__main__.Api.test_01_empty) ... ok
+test_02_assets (__main__.Api.test_02_assets) ... ok
+test_03_separate_lots (__main__.Api.test_03_separate_lots) ... ok
+test_04_dates (__main__.Api.test_04_dates) ... ok
+test_05_integer_bounds (__main__.Api.test_05_integer_bounds) ... ok
+test_06_validation (__main__.Api.test_06_validation) ... ok
+test_07_preserved_snapshot (__main__.Api.test_07_preserved_snapshot) ... ok
+test_08_archive_restore (__main__.Api.test_08_archive_restore) ... ok
+test_09_conflict (__main__.Api.test_09_conflict) ... ok
+test_10_parallel (__main__.Api.test_10_parallel) ... ok
+test_11_atomicity (__main__.Api.test_11_atomicity) ... ok
+test_12_format (__main__.Api.test_12_format) ... ok
+test_13_missing (__main__.Api.test_13_missing) ... ok
+test_14_origin (__main__.Api.test_14_origin) ... ok
+test_15_history_limit (__main__.Api.test_15_history_limit) ... ok
+test_16_foreign_key (__main__.Api.test_16_foreign_key) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 1.080s
+
+OK
+</pre></details><details><summary>Перевірки календаря — evidence/dates.txt</summary><pre>✔ 2026-12-24 lead 2 =&gt; late (1.575406ms)
+✔ 2026-12-25 lead 0 =&gt; now (0.335115ms)
+✔ 2026-12-26 lead 0 =&gt; later (0.074442ms)
+✔ 2026-12-26 lead 2 =&gt; soon (0.090326ms)
+✔ 2026-12-27 lead 2 =&gt; soon (0.134743ms)
+✔ 2026-12-28 lead 2 =&gt; later (0.081884ms)
+✔ Leap day (2.494041ms)
+✔ New year (0.206221ms)
+✔ Local midnight (0.307984ms)
+✔ Spring date (0.242325ms)
+✔ Autumn date (0.140371ms)
+✔ Four-year reference interval (9.875404ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 145.968136
+</pre></details><details><summary>Вимірювання — evidence/measure.txt</summary><pre>3.12.16 3.55.0 Linux x86_64
+100 False [&#x27;SCAN lots&#x27;, &#x27;USE TEMP B-TREE FOR ORDER BY&#x27;]
+median_us 21.393 p95_us 36.245
+100 True [&#x27;SEARCH lots USING COVERING INDEX by_due (state=? AND due&gt;?)&#x27;]
+median_us 11.277 p95_us 23.706
+1000 False [&#x27;SCAN lots&#x27;, &#x27;USE TEMP B-TREE FOR ORDER BY&#x27;]
+median_us 89.195 p95_us 133.251
+1000 True [&#x27;SEARCH lots USING COVERING INDEX by_due (state=? AND due&gt;?)&#x27;]
+median_us 11.507 p95_us 15.203
+10000 False [&#x27;SCAN lots&#x27;, &#x27;USE TEMP B-TREE FOR ORDER BY&#x27;]
+median_us 1139.228 p95_us 2041.629
+10000 True [&#x27;SEARCH lots USING COVERING INDEX by_due (state=? AND due&gt;?)&#x27;]
+median_us 12.178 p95_us 51.027
+GET /api/lots 200 2750 bytes
+</pre></details><details><summary>Календарний модуль — static/dates.js</summary><pre>// Локальна календарна дата без перетворення поточного часу на UTC.
+export function today(now = new Date()) {
+  const pad = n =&gt; String(n).padStart(2, &#x27;0&#x27;);
+  return [now.getFullYear(), pad(now.getMonth() + 1),
+          pad(now.getDate())].join(&#x27;-&#x27;);
+}
+
+export function ordinal(iso) {
+  const [y, m, d] = iso.split(&#x27;-&#x27;).map(Number);
+  return Date.UTC(y, m - 1, d) / 86400000;
+}
+
+export function status(item, current = today()) {
+  const days = ordinal(item.due) - ordinal(current);
+  if (days &lt; 0) return &#x27;late&#x27;;
+  if (days === 0) return &#x27;now&#x27;;
+  if (days &lt;= item.lead) return &#x27;soon&#x27;;
+  return &#x27;later&#x27;;
+}
+
+export function reminder(item) {
+  const start = ordinal(item.due) - item.lead;
+  return new Date(start * 86400000).toISOString().slice(0, 10);
+}
+</pre></details><details><summary>SQL-схема — schema.sql</summary><pre>CREATE TABLE IF NOT EXISTS lots (
+    id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL CHECK(length(trim(name)) BETWEEN 1 AND 80),
+    place TEXT NOT NULL CHECK(place IN (&#x27;Холодильник&#x27;,&#x27;Морозильник&#x27;,&#x27;Комора&#x27;)),
+    qty INTEGER NOT NULL CHECK(qty BETWEEN 1 AND 99999),
+    unit TEXT NOT NULL CHECK(unit IN (&#x27;шт.&#x27;,&#x27;г&#x27;,&#x27;мл&#x27;)),
+    kind TEXT NOT NULL CHECK(kind IN (&#x27;use&#x27;,&#x27;best&#x27;)),
+    due TEXT NOT NULL CHECK(length(due)=10),
+    lead INTEGER NOT NULL CHECK(lead BETWEEN 0 AND 30),
+    state TEXT NOT NULL DEFAULT &#x27;active&#x27;
+        CHECK(state IN (&#x27;active&#x27;,&#x27;used&#x27;,&#x27;waste&#x27;)),
+    rev INTEGER NOT NULL DEFAULT 1 CHECK(rev &gt; 0)
+);
+CREATE INDEX IF NOT EXISTS by_due ON lots(state, due, id);
+CREATE TABLE IF NOT EXISTS events (
+    id INTEGER PRIMARY KEY,
+    lot_id INTEGER NOT NULL REFERENCES lots(id),
+    rev INTEGER NOT NULL,
+    action TEXT NOT NULL CHECK(action IN
+        (&#x27;add&#x27;,&#x27;edit&#x27;,&#x27;used&#x27;,&#x27;waste&#x27;,&#x27;restore&#x27;)),
+    snapshot TEXT NOT NULL,
+    stamp TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(lot_id, rev)
+);
+</pre></details><details><summary>Збереження даних — storage.py</summary><pre>&quot;&quot;&quot;Правила обліку партій та журналу операцій.&quot;&quot;&quot;
+from contextlib import closing
+from datetime import date, timedelta
+from pathlib import Path
+import json
+import sqlite3
+
+ROOT = Path(__file__).resolve().parent
+FIELDS = (&#x27;name&#x27;, &#x27;place&#x27;, &#x27;qty&#x27;, &#x27;unit&#x27;, &#x27;kind&#x27;, &#x27;due&#x27;, &#x27;lead&#x27;)
+
+
+class Problem(Exception):
+    def __init__(self, status, message):
+        super().__init__(message)
+        self.status = status
+
+
+def validate(item):
+    if type(item) is not dict or set(item) != set(FIELDS):
+        raise Problem(422, &#x27;Перевірте склад полів.&#x27;)
+    name = item[&#x27;name&#x27;]
+    if not isinstance(name, str) or not 1 &lt;= len(name.strip()) &lt;= 80:
+        raise Problem(422, &#x27;Введіть назву до 80 символів.&#x27;)
+    if not name.strip().isprintable():
+        raise Problem(422, &#x27;Недопустимий символ у назві.&#x27;)
+    if item[&#x27;place&#x27;] not in (&#x27;Холодильник&#x27;, &#x27;Морозильник&#x27;, &#x27;Комора&#x27;):
+        raise Problem(422, &#x27;Оберіть місце зберігання.&#x27;)
+    if item[&#x27;unit&#x27;] not in (&#x27;шт.&#x27;, &#x27;г&#x27;, &#x27;мл&#x27;) or item[&#x27;kind&#x27;] not in (&#x27;use&#x27;, &#x27;best&#x27;):
+        raise Problem(422, &#x27;Перевірте одиницю та тип дати.&#x27;)
+    for key, low, high in [(&#x27;qty&#x27;, 1, 99999), (&#x27;lead&#x27;, 0, 30)]:
+        num = item[key]
+        if type(num) is not int or not low &lt;= num &lt;= high:
+            raise Problem(422, f&#x27;Поле {key} має бути цілим від {low} до {high}.&#x27;)
+    try:
+        day = date.fromisoformat(item[&#x27;due&#x27;])
+        if day.isoformat() != item[&#x27;due&#x27;] or not 1900 &lt;= day.year &lt;= 9999:
+            raise ValueError
+    except (ValueError, TypeError):
+        raise Problem(422, &#x27;Укажіть дійсну дату від 1900 року.&#x27;)
+    return (name.strip(), *(item[k] for k in FIELDS[1:]))
+
+
+def connect(path):
+    db = sqlite3.connect(path, timeout=3)
+    db.row_factory = sqlite3.Row
+    db.execute(&#x27;PRAGMA foreign_keys = ON&#x27;)
+    return db
+
+
+def init(path, demo=False):
+    with closing(connect(path)) as db, db:
+        db.executescript((ROOT/&#x27;schema.sql&#x27;).read_text(encoding=&#x27;utf8&#x27;))
+        if demo and not db.execute(&#x27;SELECT 1 FROM lots&#x27;).fetchone():
+            for name, place, qty, unit, kind, days, lead in [
+                (&#x27;Сир кисломолочний&#x27;, &#x27;Холодильник&#x27;, 200, &#x27;г&#x27;, &#x27;use&#x27;, -1, 1),
+                (&#x27;Молоко&#x27;, &#x27;Холодильник&#x27;, 900, &#x27;мл&#x27;, &#x27;use&#x27;, 0, 2),
+                (&#x27;Йогурт грецький&#x27;, &#x27;Холодильник&#x27;, 2, &#x27;шт.&#x27;, &#x27;use&#x27;, 1, 2),
+                (&#x27;Хліб житній&#x27;, &#x27;Комора&#x27;, 1, &#x27;шт.&#x27;, &#x27;best&#x27;, 2, 2),
+                (&#x27;Молоко&#x27;, &#x27;Холодильник&#x27;, 900, &#x27;мл&#x27;, &#x27;use&#x27;, 5, 2),
+                (&#x27;Чорниця&#x27;, &#x27;Морозильник&#x27;, 350, &#x27;г&#x27;, &#x27;best&#x27;, 35, 5)]:
+                due = (date.today() + timedelta(days=days)).isoformat()
+                save(db, None, dict(zip(FIELDS, (name, place, qty, unit, kind, due, lead))))
+
+
+def save(db, ident, data):
+    if ident is None:
+        values = validate(data)
+        sql = &#x27;&#x27;&#x27;INSERT INTO lots(name,place,qty,unit,kind,due,lead)
+                 VALUES(?,?,?,?,?,?,?)&#x27;&#x27;&#x27;
+        ident = db.execute(sql, values).lastrowid
+        action = &#x27;add&#x27;
+    else:
+        old = db.execute(&#x27;SELECT * FROM lots WHERE id=?&#x27;, (ident,)).fetchone()
+        if old is None:
+            raise Problem(404, &#x27;Партію не знайдено.&#x27;)
+        rev = data.get(&#x27;rev&#x27;)
+        if type(rev) is not int or rev != old[&#x27;rev&#x27;]:
+            raise Problem(409, &#x27;Версія змінилася. Відкрийте запис знову.&#x27;)
+        action = data.get(&#x27;action&#x27;)
+        active = old[&#x27;state&#x27;] == &#x27;active&#x27;
+        if action == &#x27;edit&#x27; and active and set(data) == {&#x27;rev&#x27;,&#x27;action&#x27;,&#x27;item&#x27;}:
+            values = validate(data[&#x27;item&#x27;])
+            db.execute(&#x27;&#x27;&#x27;UPDATE lots SET name=?,place=?,qty=?,unit=?,
+                kind=?,due=?,lead=?,rev=rev+1 WHERE id=?&#x27;&#x27;&#x27;, (*values, ident))
+        elif set(data) == {&#x27;rev&#x27;,&#x27;action&#x27;} and (
+                (active and action in (&#x27;used&#x27;,&#x27;waste&#x27;)) or
+                (not active and action == &#x27;restore&#x27;)):
+            state = &#x27;active&#x27; if action == &#x27;restore&#x27; else action
+            db.execute(&#x27;UPDATE lots SET state=?,rev=rev+1 WHERE id=?&#x27;, (state, ident))
+        else:
+            raise Problem(422, &#x27;Недопустима дія для стану партії.&#x27;)
+    row = dict(db.execute(&#x27;SELECT * FROM lots WHERE id=?&#x27;, (ident,)).fetchone())
+    snapshot = json.dumps(row, ensure_ascii=False)
+    db.execute(&#x27;&#x27;&#x27;INSERT INTO events(lot_id,rev,action,snapshot)
+                  VALUES(?,?,?,?)&#x27;&#x27;&#x27;, (ident, row[&#x27;rev&#x27;], action, snapshot))
+    return row
+
+
+def change(path, ident, data):
+    if not isinstance(data, dict):
+        raise Problem(422, &#x27;Потрібен об’єкт JSON.&#x27;)
+    with closing(connect(path)) as db, db:
+        db.execute(&#x27;BEGIN IMMEDIATE&#x27;)
+        return save(db, ident, data)
+
+
+def inventory(path):
+    with closing(connect(path)) as db:
+        db.execute(&#x27;BEGIN&#x27;)
+        rows = db.execute(&#x27;SELECT * FROM lots ORDER BY state,due,id&#x27;)
+        lots = [dict(r) for r in rows]
+        events = db.execute(&#x27;SELECT * FROM events ORDER BY id DESC LIMIT 100&#x27;)
+        return dict(lots=lots, events=[dict(e, snapshot=json.loads(e[&#x27;snapshot&#x27;]))
+                                       for e in events])
+</pre></details><details><summary>Сервер — server.py</summary><pre>&quot;&quot;&quot;Локальний HTTP-сервер. Запуск: python server.py --demo --open&quot;&quot;&quot;
+import argparse
+import json
+import re
+import sqlite3
+import webbrowser
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import urlsplit
+from storage import ROOT, Problem, init, inventory, change
+
+FILES = {&#x27;/&#x27;: (&#x27;index.html&#x27;, &#x27;text/html; charset=utf-8&#x27;),
+         &#x27;/styles.css&#x27;: (&#x27;styles.css&#x27;, &#x27;text/css&#x27;),
+         &#x27;/manifest.webmanifest&#x27;: (&#x27;manifest.webmanifest&#x27;,&#x27;application/manifest+json&#x27;),
+         **{&#x27;/&#x27;+x: (x, &#x27;text/javascript&#x27;) for x in (&#x27;app.js&#x27;,&#x27;dates.js&#x27;,&#x27;sw.js&#x27;)},
+         **{&#x27;/&#x27;+x: (x, &#x27;image/png&#x27;) for x in (&#x27;192.png&#x27;,&#x27;512.png&#x27;)}}
+
+
+class Handler(BaseHTTPRequestHandler):
+    def reply(self, code, value, mime=&#x27;application/json; charset=utf-8&#x27;):
+        if not isinstance(value, bytes):
+            value = json.dumps(value, ensure_ascii=False).encode()
+        self.send_response(code)
+        self.send_header(&#x27;Content-Type&#x27;, mime)
+        self.send_header(&#x27;Content-Length&#x27;, str(len(value)))
+        self.send_header(&#x27;Cache-Control&#x27;, &#x27;no-store&#x27;)
+        self.send_header(&#x27;X-Content-Type-Options&#x27;, &#x27;nosniff&#x27;)
+        self.send_header(&#x27;Content-Security-Policy&#x27;, &quot;default-src &#x27;self&#x27;; frame-ancestors &#x27;none&#x27;&quot;)
+        self.end_headers()
+        self.wfile.write(value)
+
+    def dispatch(self):
+        path = urlsplit(self.path).path
+        host = self.headers.get(&#x27;Host&#x27;, &#x27;&#x27;)
+        port = self.server.server_port
+        if host not in (f&#x27;127.0.0.1:{port}&#x27;, f&#x27;localhost:{port}&#x27;):
+            raise Problem(403, &#x27;Лише локальний доступ.&#x27;)
+        db = self.server.database
+        if self.command == &#x27;GET&#x27;:
+            if path == &#x27;/api/lots&#x27;:
+                return self.reply(200, inventory(db))
+            if path in FILES:
+                filename, mime = FILES[path]
+                return self.reply(200, (ROOT/&#x27;static&#x27;/filename).read_bytes(), mime)
+        match = re.fullmatch(r&#x27;/api/lots/([1-9][0-9]{0,17})&#x27;, path)
+        if ((path == &#x27;/api/lots&#x27; and self.command == &#x27;POST&#x27;) or
+                (match and self.command == &#x27;PATCH&#x27;)):
+            if self.headers.get(&#x27;Origin&#x27;, &#x27;http://&#x27;+host) != &#x27;http://&#x27;+host:
+                raise Problem(403, &#x27;Інше джерело запиту.&#x27;)
+            if self.headers.get_content_type() != &#x27;application/json&#x27;:
+                raise Problem(415, &#x27;Потрібен формат JSON.&#x27;)
+            size = int(self.headers.get(&#x27;Content-Length&#x27;, 0))
+            if not 0 &lt; size &lt;= 8192:
+                raise Problem(413, &#x27;Неприпустимий розмір даних.&#x27;)
+            data = json.loads(self.rfile.read(size).decode())
+            ident = int(match[1]) if match else None
+            return self.reply(200 if match else 201, change(db, ident, data))
+        raise Problem(404, &#x27;Ресурс відсутній.&#x27;)
+
+    def handle_api(self):
+        try:
+            self.dispatch()
+        except Problem as error:
+            self.reply(error.status, {&#x27;error&#x27;:str(error)})
+        except (ValueError, RecursionError):
+            self.reply(400, {&#x27;error&#x27;:&#x27;Помилка формату запиту.&#x27;})
+        except sqlite3.Error:
+            self.reply(503, {&#x27;error&#x27;:&#x27;База недоступна. Оновіть дані.&#x27;})
+
+    do_GET = do_POST = do_PATCH = handle_api
+
+
+def make_server(db, port=8765, demo=False):
+    httpd = ThreadingHTTPServer((&#x27;127.0.0.1&#x27;, port), Handler)
+    httpd.database = db
+    init(db, demo)
+    return httpd
+
+
+if __name__ == &#x27;__main__&#x27;:
+    parser = argparse.ArgumentParser()
+    parser.add_argument(&#x27;--demo&#x27;, action=&#x27;store_true&#x27;)
+    parser.add_argument(&#x27;--open&#x27;, action=&#x27;store_true&#x27;)
+    parser.add_argument(&#x27;--port&#x27;, type=int)
+    args = parser.parse_args()
+    db = ROOT / (&#x27;demo.db&#x27; if args.demo else &#x27;home.db&#x27;)
+    with make_server(db, args.port or (8766 if args.demo else 8765), args.demo) as server:
+        url = f&#x27;http://127.0.0.1:{server.server_port}/&#x27;
+        print(url, db.name, &#x27;Ctrl+C&#x27;)
+        if args.open:
+            webbrowser.open(url)
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            pass
+</pre></details><details><summary>Клієнт — static/app.js</summary><pre>import {today, status, ordinal, reminder} from &#x27;./dates.js&#x27;;
+const $ = id =&gt; document.getElementById(id);
+const form = $(&#x27;product&#x27;);
+const editor = $(&#x27;editor&#x27;);
+const titles = {home:&#x27;Мої запаси&#x27;, archive:&#x27;Архів&#x27;, history:&#x27;Журнал змін&#x27;};
+const groups = {all:&#x27;Усі партії&#x27;, late:&#x27;Дата минула&#x27;, now:&#x27;Сьогодні&#x27;, soon:&#x27;Незабаром&#x27;, later:&#x27;Пізніше&#x27;};
+const actions = {used:&#x27;Використано&#x27;, waste:&#x27;Списано&#x27;, restore:&#x27;Відновлено&#x27;, add:&#x27;Додано&#x27;, edit:&#x27;Змінено&#x27;};
+const fmt = iso =&gt; iso.split(&#x27;-&#x27;).reverse().join(&#x27;.&#x27;);
+const label = item =&gt; item.kind === &#x27;use&#x27; ? &#x27;Вжити до&#x27; : &#x27;Краще спожити до&#x27;;
+const read = key =&gt; {try {return JSON.parse(localStorage.getItem(key))} catch {return null}};
+function store(key, data) {
+  try {localStorage.setItem(key, JSON.stringify(data)); return true}
+  catch {return false}
+}
+let data = read(&#x27;inventory&#x27;) || {lots:[],events:[]};
+let page = &#x27;home&#x27;, filter = &#x27;all&#x27;, editing = null, online = false, busy = false;
+let timer, sequence = 0, cached = true;
+function toast(text) {
+  clearTimeout(timer);
+  $(&#x27;message&#x27;).textContent = text;
+  $(&#x27;message&#x27;).hidden = false;
+  timer = setTimeout(() =&gt; $(&#x27;message&#x27;).hidden = true, 3500);
+}
+function node(tag, text, cls=&#x27;&#x27;) {
+  const n = document.createElement(tag);
+  n.textContent = text;
+  n.className = cls;
+  return n;
+}
+function pair(title, detail, bold=false) {
+  const cell = node(&#x27;div&#x27;,&#x27;&#x27;);
+  cell.append(node(bold ? &#x27;b&#x27;:&#x27;span&#x27;,title), node(&#x27;small&#x27;, detail));
+  return cell;
+}
+const active = () =&gt; data.lots.filter(i =&gt; i.state === &#x27;active&#x27;);
+const urgent = () =&gt; active().filter(i =&gt; status(i) !== &#x27;later&#x27;);
+function badge(i) {
+  const k = status(i);
+  const d = ordinal(i.due) - ordinal(today());
+  const text = k === &#x27;now&#x27; ? groups.now : k === &#x27;late&#x27; ? groups.late :
+    d === 1 ? &#x27;Завтра&#x27; : &#x27;Через &#x27;+d+&#x27; дн.&#x27;;
+  return node(&#x27;div&#x27;,text,&#x27;badge &#x27;+k);
+}
+function navigate(next, group=&#x27;all&#x27;) {
+  page = next;
+  filter = group;
+  $(&#x27;query&#x27;).value = $(&#x27;location&#x27;).value = &#x27;&#x27;;
+  render();
+}
+function render() {
+  $(&#x27;today&#x27;).textContent = new Date().toLocaleDateString(&#x27;uk-UA&#x27;,
+    {weekday:&#x27;long&#x27;,day:&#x27;numeric&#x27;,month:&#x27;long&#x27;,year:&#x27;numeric&#x27;});
+  document.querySelector(&#x27;h1&#x27;).textContent = titles[page];
+  for (const id in titles) $(id).classList.toggle(&#x27;chosen&#x27;,page === id);
+  $(&#x27;add&#x27;).disabled = !online;
+  $(&#x27;connection&#x27;).hidden = online &amp;&amp; cached;
+  $(&#x27;connection&#x27;).textContent = online ? &#x27;Копію не збережено. Перевірте пам’ять браузера.&#x27; :
+    data.time ? &#x27;Сервер недоступний. Відкрито останню копію лише для читання.&#x27; :
+    &#x27;Немає зв’язку та збереженої копії. Запустіть сервер і натисніть «Оновити».&#x27;;
+  $(&#x27;sync&#x27;).textContent = data.time ? &#x27;Оновлено &#x27;+new Date(data.time).toLocaleString(&#x27;uk-UA&#x27;) : &#x27;&#x27;;
+  $(&#x27;bell&#x27;).querySelector(&#x27;span&#x27;).textContent = &#x27;Нагадування (&#x27;+urgent().length+&#x27;)&#x27;;
+  $(&#x27;counts&#x27;).hidden = page !== &#x27;home&#x27;;
+  $(&#x27;counts&#x27;).replaceChildren();
+  const items = active();
+  for (const [k,title] of Object.entries(groups)) {
+    const count = k === &#x27;all&#x27; ? items.length : items.filter(i=&gt;status(i)===k).length;
+    const btn = node(&#x27;button&#x27;,title, filter===k ? &#x27;chosen&#x27;:&#x27;&#x27;);
+    btn.append(node(&#x27;b&#x27;,count));
+    btn.onclick = () =&gt; {filter=k; render()};
+    $(&#x27;counts&#x27;).append(btn);
+  }
+  const log = page === &#x27;history&#x27;;
+  const rows = log ? data.events : page === &#x27;home&#x27; ? items : data.lots.filter(i=&gt;i.state!==&#x27;active&#x27;);
+  const list = $(&#x27;list&#x27;);
+  list.replaceChildren();
+  const head = node(&#x27;div&#x27;,&#x27;&#x27;,&#x27;row head&#x27;);
+  for (const h of [&#x27;Продукт&#x27;,&#x27;Місце&#x27;,&#x27;Дата на упаковці&#x27;,log?&#x27;Подія&#x27;:page===&#x27;home&#x27;?&#x27;Залишок часу&#x27;:&#x27;Стан&#x27;,log?&#x27;Час (UTC)&#x27;:&#x27;Дія&#x27;])
+    head.append(node(&#x27;span&#x27;,h));
+  list.append(head);
+  let count = 0;
+  for (const r of rows) {
+    const i = log ? r.snapshot : r;
+    if (filter!==&#x27;all&#x27; &amp;&amp; filter!==status(i)) continue;
+    if (!i.name.toLowerCase().includes($(&#x27;query&#x27;).value.trim().toLowerCase())) continue;
+    if ($(&#x27;location&#x27;).value &amp;&amp; $(&#x27;location&#x27;).value!==i.place) continue;
+    count++;
+    const row = node(&#x27;div&#x27;,&#x27;&#x27;,&#x27;row&#x27;);
+    row.append(pair(i.name, i.qty+&#x27; &#x27;+i.unit+&#x27; · № &#x27;+i.id,true),
+      node(&#x27;div&#x27;,i.place),pair(fmt(i.due),label(i)));
+    if (log) {
+      row.append(pair(actions[r.action],&#x27;Версія &#x27;+r.rev),pair(fmt(r.stamp.slice(0,10)),r.stamp.slice(11)));
+    } else {
+      const arch = page===&#x27;archive&#x27;;
+      const btn = node(&#x27;button&#x27;,arch?&#x27;Відновити&#x27;:&#x27;Відкрити&#x27;);
+      btn.disabled = !online || busy;
+      btn.onclick = () =&gt; arch ? write(i, &#x27;restore&#x27;) : edit(i);
+      row.append(arch?node(&#x27;b&#x27;, actions[i.state]):badge(i),btn);
+    }
+    list.append(row);
+  }
+  if (!count) list.append(node(&#x27;div&#x27;,!data.lots.length &amp;&amp; online &amp;&amp; page===&#x27;home&#x27; ?
+    &#x27;Додайте перший продукт і вкажіть дату з упаковки.&#x27; : &#x27;Немає записів для відображення.&#x27;,&#x27;empty&#x27;));
+  $(&#x27;total&#x27;).textContent = &#x27;Показано записів — &#x27;+count+(log?&#x27; (останні 100 подій)&#x27;:&#x27;&#x27;);
+  if ($(&#x27;reminders&#x27;).open) showAlerts();
+}
+async function refresh() {
+  const id = ++sequence;
+  try {
+    const response = await fetch(&#x27;/api/lots&#x27;,{cache:&#x27;no-store&#x27;});
+    if (!response.ok) throw Error();
+    const result = await response.json();
+    if (id !== sequence) return;
+    data = {...result, time:Date.now()};
+    online = true;
+    cached = store(&#x27;inventory&#x27;,data);
+    notify().catch(()=&gt;{});
+  } catch {
+    if (id!==sequence) return;
+    online = false;
+  }
+  render();
+}
+function hint() {
+  const item = Object.fromEntries(new FormData(form));
+  $(&#x27;hint&#x27;).textContent = item.due &amp;&amp; form.checkValidity() ?
+    &#x27;Початок нагадувань — &#x27;+fmt(reminder(item))+&#x27;.&#x27; :
+    &#x27;Перенесіть дату й тип маркування з упаковки.&#x27;;
+}
+function edit(item=null) {
+  editing = item;
+  form.reset();
+  if (item) for (const input of form.querySelectorAll(&#x27;[name]&#x27;)) input.value = item[input.name];
+  $(&#x27;problem&#x27;).textContent = &#x27;&#x27;;
+  editor.querySelector(&#x27;h2&#x27;).textContent = item ? &#x27;Партія № &#x27;+item.id : &#x27;Додати продукт&#x27;;
+  $(&#x27;actions&#x27;).hidden = !item;
+  hint();
+  editor.showModal();
+}
+async function write(item,action,values) {
+  if (busy || !online) return toast(&#x27;Спочатку оновіть список.&#x27;);
+  busy = true;
+  sequence++;
+  let ok = false;
+  try {
+    const payload = item ? {action,rev:item.rev,item:values} : values;
+    const resp = await fetch(&#x27;/api/lots&#x27;+(item?&#x27;/&#x27;+item.id:&#x27;&#x27;),{
+      method:item?&#x27;PATCH&#x27;:&#x27;POST&#x27;,headers:{&#x27;Content-Type&#x27;:&#x27;application/json&#x27;},
+      body:JSON.stringify(payload)});
+    const result = await resp.json();
+    if (!resp.ok) {
+      if (resp.status===409) editor.close();
+      if (editor.open) $(&#x27;problem&#x27;).textContent=result.error;
+      else toast(result.error);
+    } else {
+      ok = true;
+      editor.close();
+      toast(actions[action]+&#x27; — &#x27;+result.name);
+    }
+  } catch {
+    editor.close();
+    toast(&#x27;Немає підтвердження. Перед повторенням перевірте журнал.&#x27;);
+  } finally {
+    busy = false;
+    if (ok &amp;&amp; [&#x27;add&#x27;,&#x27;edit&#x27;,&#x27;restore&#x27;].includes(action)) navigate(&#x27;home&#x27;);
+    await refresh();
+  }
+}
+function showAlerts() {
+  $(&#x27;alerts&#x27;).replaceChildren();
+  for (const i of urgent()) {
+    const el = pair(i.name+&#x27; · № &#x27;+i.id,label(i)+&#x27; &#x27;+fmt(i.due)+&#x27; · &#x27;+i.place,true);
+    el.append(badge(i));
+    $(&#x27;alerts&#x27;).append(el);
+  }
+  if (!urgent().length) $(&#x27;alerts&#x27;).append(node(&#x27;p&#x27;,&#x27;Нагадувань немає.&#x27;));
+  const supported = &#x27;Notification&#x27; in window &amp;&amp; &#x27;serviceWorker&#x27; in navigator;
+  const on = supported &amp;&amp; Notification.permission===&#x27;granted&#x27; &amp;&amp; read(&#x27;notify&#x27;);
+  $(&#x27;enable&#x27;).hidden = !supported;
+  $(&#x27;enable&#x27;).textContent = on ? &#x27;Вимкнути сповіщення&#x27;:&#x27;Увімкнути сповіщення&#x27;;
+  $(&#x27;notice&#x27;).textContent = !supported ? &#x27;Доступні нагадування у списку.&#x27; :
+    Notification.permission===&#x27;denied&#x27; ? &#x27;Дозвіл заблоковано в налаштуваннях браузера.&#x27; :
+    &#x27;Системне сповіщення надходить під час оновлення відкритого застосунку. Після закриття доставка не гарантується.&#x27;;
+  if (!$(&#x27;reminders&#x27;).open) $(&#x27;reminders&#x27;).showModal();
+}
+async function notify() {
+  if (!online || !read(&#x27;notify&#x27;) || !(&#x27;Notification&#x27; in window) ||
+      Notification.permission!==&#x27;granted&#x27; || !urgent().length) return;
+  const key = today()+&#x27;|&#x27;+urgent().map(i=&gt;i.id+&#x27;-&#x27;+i.rev).join(&#x27;,&#x27;);
+  if (read(&#x27;sent&#x27;)===key) return;
+  const sw = await navigator.serviceWorker.ready;
+  await sw.showNotification(&#x27;Вчасно · Перевірте запаси&#x27;,{
+    body:&#x27;Партій у списку нагадувань — &#x27;+urgent().length, tag:&#x27;vchasno&#x27;});
+  store(&#x27;sent&#x27;,key);
+}
+$(&#x27;enable&#x27;).onclick = async () =&gt; {
+  if (read(&#x27;notify&#x27;) &amp;&amp; Notification.permission===&#x27;granted&#x27;) store(&#x27;notify&#x27;,false);
+  else if (await Notification.requestPermission()===&#x27;granted&#x27;) {
+    store(&#x27;notify&#x27;,true);
+    notify().catch(()=&gt;toast(&#x27;Не вдалося показати сповіщення.&#x27;));
+  }
+  showAlerts();
+};
+for (const id in titles) $(id).onclick = () =&gt; navigate(id);
+for (const button of document.querySelectorAll(&#x27;.close&#x27;)) button.onclick=()=&gt;button.closest(&#x27;dialog&#x27;).close();
+for (const id of [&#x27;waste&#x27;,&#x27;used&#x27;]) $(id).onclick=()=&gt;write(editing,id);
+$(&#x27;add&#x27;).onclick = () =&gt; edit();
+$(&#x27;bell&#x27;).onclick = showAlerts;
+$(&#x27;query&#x27;).oninput = $(&#x27;location&#x27;).onchange = render;
+$(&#x27;refresh&#x27;).onclick = refresh;
+form.oninput = hint;
+form.onsubmit = e =&gt; {
+  e.preventDefault();
+  const v = Object.fromEntries(new FormData(form));
+  v.qty = Number(v.qty);
+  v.lead = Number(v.lead);
+  write(editing,editing?&#x27;edit&#x27;:&#x27;add&#x27;,v);
+};
+if (&#x27;serviceWorker&#x27; in navigator) navigator.serviceWorker.register(&#x27;/sw.js&#x27;).catch(()=&gt;toast(&#x27;Кеш оболонки недоступний.&#x27;));
+window.addEventListener(&#x27;online&#x27;,refresh);
+window.addEventListener(&#x27;offline&#x27;,refresh);
+document.addEventListener(&#x27;visibilitychange&#x27;,()=&gt;{if (!document.hidden) refresh()});
+setInterval(()=&gt;{if (!busy) refresh()},60000);
+refresh();
+</pre></details><details><summary>Автономне читання — static/sw.js</summary><pre>const CACHE = &#x27;vchasno-v1&#x27;;
+const ASSETS = [&#x27;/&#x27;, &#x27;/styles.css&#x27;, &#x27;/dates.js&#x27;, &#x27;/app.js&#x27;,
+                &#x27;/manifest.webmanifest&#x27;, &#x27;/192.png&#x27;, &#x27;/512.png&#x27;];
+self.addEventListener(&#x27;install&#x27;, event =&gt; {
+  event.waitUntil(caches.open(CACHE).then(c =&gt; c.addAll(ASSETS))
+    .then(() =&gt; self.skipWaiting()));
+});
+self.addEventListener(&#x27;activate&#x27;, event =&gt; {
+  event.waitUntil(caches.keys().then(keys =&gt; Promise.all(
+    keys.filter(k =&gt; k.startsWith(&#x27;vchasno-&#x27;) &amp;&amp; k !== CACHE)
+        .map(k =&gt; caches.delete(k))
+  )).then(() =&gt; self.clients.claim()));
+});
+self.addEventListener(&#x27;fetch&#x27;, event =&gt; {
+  const url = new URL(event.request.url);
+  if (event.request.method !== &#x27;GET&#x27;) return;
+  if (url.origin !== self.location.origin) return;
+  if (!ASSETS.includes(url.pathname)) return;
+  event.respondWith(caches.open(CACHE).then(async cache =&gt;
+    (await cache.match(url.pathname)) || fetch(event.request)));
+});
+</pre></details></section></main>
+<dialog id="editor"><form id="product"><div class="line"><h2>Додати продукт</h2><button class="close" type="button" aria-label="Закрити">×</button></div>
+<label>Назва продукту<input name="name" required maxlength="80" placeholder="Наприклад, молоко" autofocus></label>
+<div class="pair"><label>Кількість<input name="qty" type="number" min="1" max="99999" value="1" required></label>
+<label>Одиниця<select name="unit"><option>шт.</option><option>г</option><option>мл</option></select></label></div>
+<label>Місце зберігання<select name="place"><option>Холодильник</option><option>Морозильник</option><option>Комора</option></select></label>
+<div class="pair"><label>Маркування<select name="kind"><option value="use">Вжити до</option><option value="best">Краще спожити до</option></select></label>
+<label>Дата на упаковці<input name="due" type="date" required min="1900-01-01" max="9999-12-31"></label></div>
+<label>За скільки днів нагадати (0–30)<input name="lead" type="number" required min="0" max="30" value="2"></label>
+<div id="hint"></div><p role="alert" id="problem"></p>
+<div id="actions"><button type="button" id="waste">Списати</button><button type="button" id="used">Використано</button></div>
+<button class="primary" id="submit">Зберегти</button></form></dialog>
+<dialog id="reminders"><div class="line"><h2>Нагадування</h2><button class="close" aria-label="Закрити">×</button></div>
+<p>Тут зібрані партії, для яких настав день нагадування або минула дата на упаковці.</p>
+<section id="alerts"></section><p id="notice"></p><button id="enable" class="primary">Увімкнути сповіщення</button></dialog>
+<div id="message" role="status" hidden></div>
+<script type="module">// Локальна календарна дата без перетворення поточного часу на UTC.
+function today(now = new Date(2026,11,25,12)) {
+  const pad = n => String(n).padStart(2, '0');
+  return [now.getFullYear(), pad(now.getMonth() + 1),
+          pad(now.getDate())].join('-');
+}
+
+function ordinal(iso) {
+  const [y, m, d] = iso.split('-').map(Number);
+  return Date.UTC(y, m - 1, d) / 86400000;
+}
+
+function status(item, current = today()) {
+  const days = ordinal(item.due) - ordinal(current);
+  if (days < 0) return 'late';
+  if (days === 0) return 'now';
+  if (days <= item.lead) return 'soon';
+  return 'later';
+}
+
+function reminder(item) {
+  const start = ordinal(item.due) - item.lead;
+  return new Date(start * 86400000).toISOString().slice(0, 10);
+}
+const $ = id => document.getElementById(id);
+const form = $('product');
+const editor = $('editor');
+const titles = {home:'Мої запаси', archive:'Архів', history:'Журнал змін'};
+const groups = {all:'Усі партії', late:'Дата минула', now:'Сьогодні', soon:'Незабаром', later:'Пізніше'};
+const actions = {used:'Використано', waste:'Списано', restore:'Відновлено', add:'Додано', edit:'Змінено'};
+const fmt = iso => iso.split('-').reverse().join('.');
+const label = item => item.kind === 'use' ? 'Вжити до' : 'Краще спожити до';
+const read = key => {try {return JSON.parse(localStorage.getItem(key))} catch {return null}};
+function store(key, data) {
+  try {localStorage.setItem(key, JSON.stringify(data)); return true}
+  catch {return false}
+}
+let data = {"lots": [{"id": 1, "name": "Сир кисломолочний", "place": "Холодильник", "qty": 200, "unit": "г", "kind": "use", "due": "2026-12-24", "lead": 1, "state": "active", "rev": 1}, {"id": 2, "name": "Молоко", "place": "Холодильник", "qty": 900, "unit": "мл", "kind": "use", "due": "2026-12-25", "lead": 2, "state": "active", "rev": 1}, {"id": 3, "name": "Йогурт грецький", "place": "Холодильник", "qty": 2, "unit": "шт.", "kind": "use", "due": "2026-12-26", "lead": 2, "state": "active", "rev": 1}, {"id": 4, "name": "Хліб житній", "place": "Комора", "qty": 1, "unit": "шт.", "kind": "best", "due": "2026-12-27", "lead": 2, "state": "active", "rev": 1}, {"id": 5, "name": "Молоко", "place": "Холодильник", "qty": 900, "unit": "мл", "kind": "use", "due": "2026-12-30", "lead": 2, "state": "active", "rev": 1}, {"id": 6, "name": "Чорниця", "place": "Морозильник", "qty": 350, "unit": "г", "kind": "best", "due": "2027-01-29", "lead": 5, "state": "active", "rev": 1}], "events": [{"id": 6, "lot_id": 6, "rev": 1, "action": "add", "snapshot": {"id": 6, "name": "Чорниця", "place": "Морозильник", "qty": 350, "unit": "г", "kind": "best", "due": "2027-01-29", "lead": 5, "state": "active", "rev": 1}, "stamp": "2026-12-25 00:51:41"}, {"id": 5, "lot_id": 5, "rev": 1, "action": "add", "snapshot": {"id": 5, "name": "Молоко", "place": "Холодильник", "qty": 900, "unit": "мл", "kind": "use", "due": "2026-12-30", "lead": 2, "state": "active", "rev": 1}, "stamp": "2026-12-25 00:51:41"}, {"id": 4, "lot_id": 4, "rev": 1, "action": "add", "snapshot": {"id": 4, "name": "Хліб житній", "place": "Комора", "qty": 1, "unit": "шт.", "kind": "best", "due": "2026-12-27", "lead": 2, "state": "active", "rev": 1}, "stamp": "2026-12-25 00:51:41"}, {"id": 3, "lot_id": 3, "rev": 1, "action": "add", "snapshot": {"id": 3, "name": "Йогурт грецький", "place": "Холодильник", "qty": 2, "unit": "шт.", "kind": "use", "due": "2026-12-26", "lead": 2, "state": "active", "rev": 1}, "stamp": "2026-12-25 00:51:41"}, {"id": 2, "lot_id": 2, "rev": 1, "action": "add", "snapshot": {"id": 2, "name": "Молоко", "place": "Холодильник", "qty": 900, "unit": "мл", "kind": "use", "due": "2026-12-25", "lead": 2, "state": "active", "rev": 1}, "stamp": "2026-12-25 00:51:41"}, {"id": 1, "lot_id": 1, "rev": 1, "action": "add", "snapshot": {"id": 1, "name": "Сир кисломолочний", "place": "Холодильник", "qty": 200, "unit": "г", "kind": "use", "due": "2026-12-24", "lead": 1, "state": "active", "rev": 1}, "stamp": "2026-12-25 00:51:41"}]};
+let page = 'home', filter = 'all', editing = null, online = false, busy = false;
+let timer, sequence = 0, cached = true;
+function toast(text) {
+  clearTimeout(timer);
+  $('message').textContent = text;
+  $('message').hidden = false;
+  timer = setTimeout(() => $('message').hidden = true, 3500);
+}
+function node(tag, text, cls='') {
+  const n = document.createElement(tag);
+  n.textContent = text;
+  n.className = cls;
+  return n;
+}
+function pair(title, detail, bold=false) {
+  const cell = node('div','');
+  cell.append(node(bold ? 'b':'span',title), node('small', detail));
+  return cell;
+}
+const active = () => data.lots.filter(i => i.state === 'active');
+const urgent = () => active().filter(i => status(i) !== 'later');
+function badge(i) {
+  const k = status(i);
+  const d = ordinal(i.due) - ordinal(today());
+  const text = k === 'now' ? groups.now : k === 'late' ? groups.late :
+    d === 1 ? 'Завтра' : 'Через '+d+' дн.';
+  return node('div',text,'badge '+k);
+}
+function navigate(next, group='all') {
+  page = next;
+  filter = group;
+  $('query').value = $('location').value = '';
+  render();
+}
+function render() {
+  $('today').textContent = new Date(2026,11,25,12).toLocaleDateString('uk-UA',
+    {weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  document.querySelector('h1').textContent = titles[page];
+  for (const id in titles) $(id).classList.toggle('chosen',page === id);
+  $('add').disabled = !online;
+  $('connection').hidden = online && cached;
+  $('connection').textContent = online ? 'Копію не збережено. Перевірте пам’ять браузера.' :
+    data.time ? 'Сервер недоступний. Відкрито останню копію лише для читання.' :
+    'Немає зв’язку та збереженої копії. Запустіть сервер і натисніть «Оновити».';
+  $('sync').textContent = data.time ? 'Оновлено '+new Date(data.time).toLocaleString('uk-UA') : '';
+  $('bell').querySelector('span').textContent = 'Нагадування ('+urgent().length+')';
+  $('counts').hidden = page !== 'home';
+  $('counts').replaceChildren();
+  const items = active();
+  for (const [k,title] of Object.entries(groups)) {
+    const count = k === 'all' ? items.length : items.filter(i=>status(i)===k).length;
+    const btn = node('button',title, filter===k ? 'chosen':'');
+    btn.append(node('b',count));
+    btn.onclick = () => {filter=k; render()};
+    $('counts').append(btn);
+  }
+  const log = page === 'history';
+  const rows = log ? data.events : page === 'home' ? items : data.lots.filter(i=>i.state!=='active');
+  const list = $('list');
+  list.replaceChildren();
+  const head = node('div','','row head');
+  for (const h of ['Продукт','Місце','Дата на упаковці',log?'Подія':page==='home'?'Залишок часу':'Стан',log?'Час (UTC)':'Дія'])
+    head.append(node('span',h));
+  list.append(head);
+  let count = 0;
+  for (const r of rows) {
+    const i = log ? r.snapshot : r;
+    if (filter!=='all' && filter!==status(i)) continue;
+    if (!i.name.toLowerCase().includes($('query').value.trim().toLowerCase())) continue;
+    if ($('location').value && $('location').value!==i.place) continue;
+    count++;
+    const row = node('div','','row');
+    row.append(pair(i.name, i.qty+' '+i.unit+' · № '+i.id,true),
+      node('div',i.place),pair(fmt(i.due),label(i)));
+    if (log) {
+      row.append(pair(actions[r.action],'Версія '+r.rev),pair(fmt(r.stamp.slice(0,10)),r.stamp.slice(11)));
+    } else {
+      const arch = page==='archive';
+      const btn = node('button',arch?'Відновити':'Відкрити');
+      btn.disabled = !online || busy;
+      btn.onclick = () => arch ? write(i, 'restore') : edit(i);
+      row.append(arch?node('b', actions[i.state]):badge(i),btn);
+    }
+    list.append(row);
+  }
+  if (!count) list.append(node('div',!data.lots.length && online && page==='home' ?
+    'Додайте перший продукт і вкажіть дату з упаковки.' : 'Немає записів для відображення.','empty'));
+  $('total').textContent = 'Показано записів — '+count+(log?' (останні 100 подій)':'');
+  if ($('reminders').open) showAlerts();
+}
+function showAlerts() {
+  $('alerts').replaceChildren();
+  for (const i of urgent()) {
+    const el = pair(i.name+' · № '+i.id,label(i)+' '+fmt(i.due)+' · '+i.place,true);
+    el.append(badge(i));
+    $('alerts').append(el);
+  }
+  if (!urgent().length) $('alerts').append(node('p','Нагадувань немає.'));
+  const supported = false;
+  const on = supported && Notification.permission==='granted' && read('notify');
+  $('enable').hidden = !supported;
+  $('enable').textContent = on ? 'Вимкнути сповіщення':'Увімкнути сповіщення';
+  $('notice').textContent = !supported ? 'Доступні нагадування у списку.' :
+    Notification.permission==='denied' ? 'Дозвіл заблоковано в налаштуваннях браузера.' :
+    'Системне сповіщення надходить під час оновлення відкритого застосунку. Після закриття доставка не гарантується.';
+  if (!$('reminders').open) $('reminders').showModal();
+}
+async function notify() {
+  if (!online || !read('notify') || !('Notification' in window) ||
+      Notification.permission!=='granted' || !urgent().length) return;
+  const key = today()+'|'+urgent().map(i=>i.id+'-'+i.rev).join(',');
+  if (read('sent')===key) return;
+  const sw = await navigator.serviceWorker.ready;
+  await sw.showNotification('Вчасно · Перевірте запаси',{
+    body:'Партій у списку нагадувань — '+urgent().length, tag:'vchasno'});
+  store('sent',key);
+}
+
+for (const id in titles) $(id).onclick = () => navigate(id);
+for (const button of document.querySelectorAll('.close')) button.onclick=()=>button.closest('dialog').close();
+$('bell').onclick = showAlerts;
+$('query').oninput = $('location').onchange = render;
+render();
+</script></body></html>

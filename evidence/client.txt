@@ -1,0 +1,12 @@
+127.0.0.1 - - [25/Dec/2026 03:02:09] "GET /api/lots HTTP/1.1" 200 -
+GET 6 lots
+Reminders: 4, name search: 2, filtered: 1
+127.0.0.1 - - [25/Dec/2026 03:02:09] "POST /api/lots HTTP/1.1" 201 -
+127.0.0.1 - - [25/Dec/2026 03:02:09] "GET /api/lots HTTP/1.1" 200 -
+127.0.0.1 - - [25/Dec/2026 03:02:09] "PATCH /api/lots/7 HTTP/1.1" 200 -
+127.0.0.1 - - [25/Dec/2026 03:02:09] "GET /api/lots HTTP/1.1" 200 -
+127.0.0.1 - - [25/Dec/2026 03:02:09] "PATCH /api/lots/7 HTTP/1.1" 200 -
+127.0.0.1 - - [25/Dec/2026 03:02:09] "GET /api/lots HTTP/1.1" 200 -
+Add, archive, restore: 7 lots, 9 events
+127.0.0.1 - - [25/Dec/2026 03:02:09] "GET /api/lots HTTP/1.1" 200 -
+Interrupted fetch: 7 rows read-only, reconnected OK

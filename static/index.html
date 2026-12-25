@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Вчасно — домашні запаси</title>
+<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/192.png">
+<link rel="stylesheet" href="/styles.css"><script type="module" src="/app.js"></script>
+</head>
+<body>
+<header><div class="bar"><strong><img src="/192.png" width="36" height="36" alt="">Вчасно</strong>
+<nav><button id="home" class="chosen">Запаси</button><button id="archive">Архів</button><button id="history">Журнал</button></nav>
+<button id="bell"><svg viewBox="0 0 24 24"><path d="M4 17h16l-2-4V9a6 6 0 0 0-12 0v4zM10 20q2 3 4 0M12 1v2"/></svg><span>Нагадування</span></button></div></header>
+<main>
+<div id="connection" role="status" hidden></div>
+<section class="line"><div><div id="today"></div><h1>Мої запаси</h1></div><button class="primary" id="add">＋ Додати продукт</button></section>
+<section id="counts"></section>
+<div id="tools"><input id="query" type="search" placeholder="Пошук за назвою" aria-label="Пошук за назвою">
+<select id="location" aria-label="Фільтр місця"><option value="">Усі місця</option><option>Холодильник</option><option>Морозильник</option><option>Комора</option></select>
+<button id="refresh" aria-label="Оновити" title="Оновити"><svg viewBox="0 0 24 24"><path d="M20 4v6h-6M4 20v-6h6M20 10A8 8 0 0 0 5 8M4 14a8 8 0 0 0 15 2"/></svg></button></div>
+<section id="list"></section>
+<footer><span id="total"></span><span id="sync"></span></footer>
+</main>
+<dialog id="editor"><form id="product"><div class="line"><h2>Додати продукт</h2><button class="close" type="button" aria-label="Закрити">×</button></div>
+<label>Назва продукту<input name="name" required maxlength="80" placeholder="Наприклад, молоко" autofocus></label>
+<div class="pair"><label>Кількість<input name="qty" type="number" min="1" max="99999" value="1" required></label>
+<label>Одиниця<select name="unit"><option>шт.</option><option>г</option><option>мл</option></select></label></div>
+<label>Місце зберігання<select name="place"><option>Холодильник</option><option>Морозильник</option><option>Комора</option></select></label>
+<div class="pair"><label>Маркування<select name="kind"><option value="use">Вжити до</option><option value="best">Краще спожити до</option></select></label>
+<label>Дата на упаковці<input name="due" type="date" required min="1900-01-01" max="9999-12-31"></label></div>
+<label>За скільки днів нагадати (0–30)<input name="lead" type="number" required min="0" max="30" value="2"></label>
+<div id="hint"></div><p role="alert" id="problem"></p>
+<div id="actions"><button type="button" id="waste">Списати</button><button type="button" id="used">Використано</button></div>
+<button class="primary" id="submit">Зберегти</button></form></dialog>
+<dialog id="reminders"><div class="line"><h2>Нагадування</h2><button class="close" aria-label="Закрити">×</button></div>
+<p>Тут зібрані партії, для яких настав день нагадування або минула дата на упаковці.</p>
+<section id="alerts"></section><p id="notice"></p><button id="enable" class="primary">Увімкнути сповіщення</button></dialog>
+<div id="message" role="status" hidden></div>
+</body></html>

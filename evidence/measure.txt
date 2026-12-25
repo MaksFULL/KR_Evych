@@ -1,0 +1,14 @@
+3.12.16 3.55.0 Linux x86_64
+100 False ['SCAN lots', 'USE TEMP B-TREE FOR ORDER BY']
+median_us 21.393 p95_us 36.245
+100 True ['SEARCH lots USING COVERING INDEX by_due (state=? AND due>?)']
+median_us 11.277 p95_us 23.706
+1000 False ['SCAN lots', 'USE TEMP B-TREE FOR ORDER BY']
+median_us 89.195 p95_us 133.251
+1000 True ['SEARCH lots USING COVERING INDEX by_due (state=? AND due>?)']
+median_us 11.507 p95_us 15.203
+10000 False ['SCAN lots', 'USE TEMP B-TREE FOR ORDER BY']
+median_us 1139.228 p95_us 2041.629
+10000 True ['SEARCH lots USING COVERING INDEX by_due (state=? AND due>?)']
+median_us 12.178 p95_us 51.027
+GET /api/lots 200 2750 bytes

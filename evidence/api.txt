@@ -1,0 +1,21 @@
+test_01_empty (__main__.Api.test_01_empty) ... ok
+test_02_assets (__main__.Api.test_02_assets) ... ok
+test_03_separate_lots (__main__.Api.test_03_separate_lots) ... ok
+test_04_dates (__main__.Api.test_04_dates) ... ok
+test_05_integer_bounds (__main__.Api.test_05_integer_bounds) ... ok
+test_06_validation (__main__.Api.test_06_validation) ... ok
+test_07_preserved_snapshot (__main__.Api.test_07_preserved_snapshot) ... ok
+test_08_archive_restore (__main__.Api.test_08_archive_restore) ... ok
+test_09_conflict (__main__.Api.test_09_conflict) ... ok
+test_10_parallel (__main__.Api.test_10_parallel) ... ok
+test_11_atomicity (__main__.Api.test_11_atomicity) ... ok
+test_12_format (__main__.Api.test_12_format) ... ok
+test_13_missing (__main__.Api.test_13_missing) ... ok
+test_14_origin (__main__.Api.test_14_origin) ... ok
+test_15_history_limit (__main__.Api.test_15_history_limit) ... ok
+test_16_foreign_key (__main__.Api.test_16_foreign_key) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 1.080s
+
+OK

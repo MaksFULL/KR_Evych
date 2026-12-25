@@ -1,0 +1,20 @@
+✔ 2026-12-24 lead 2 => late (1.575406ms)
+✔ 2026-12-25 lead 0 => now (0.335115ms)
+✔ 2026-12-26 lead 0 => later (0.074442ms)
+✔ 2026-12-26 lead 2 => soon (0.090326ms)
+✔ 2026-12-27 lead 2 => soon (0.134743ms)
+✔ 2026-12-28 lead 2 => later (0.081884ms)
+✔ Leap day (2.494041ms)
+✔ New year (0.206221ms)
+✔ Local midnight (0.307984ms)
+✔ Spring date (0.242325ms)
+✔ Autumn date (0.140371ms)
+✔ Four-year reference interval (9.875404ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 145.968136
